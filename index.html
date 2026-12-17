@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>프로 훈련 노트</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="프로 훈련 노트">
+<meta name="theme-color" content="#0e1116">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#0e1116; --card:#171b22; --card2:#1f242d; --line:#2a303a;
+  --text:#f2f4f7; --sub:#9aa3b2; --accent:#ff6a2b; --accent2:#ffb347;
+  --low:#3fa7ff; --mid:#ffc857; --high:#ff5a5f; --ok:#3ddc97;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+body{display:flex;flex-direction:column}
+header{padding:calc(var(--sat) + 14px) 20px 10px;background:linear-gradient(180deg,#161a21,rgba(14,17,22,.92));
+  position:sticky;top:0;z-index:5;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+header h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
+header p{margin:4px 0 0;color:var(--sub);font-size:13px}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px calc(var(--sab) + 96px)}
+section{display:none}
+section.on{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h2{font-size:18px;margin:22px 4px 10px;letter-spacing:-.3px}
+h3{font-size:15px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.sub{color:var(--sub);font-size:13px;line-height:1.55}
+.hero{background:linear-gradient(135deg,#ff6a2b,#c2410c);border:none;color:#fff}
+.hero h3{font-size:19px;margin-bottom:8px}
+.hero p{margin:0;font-size:14px;line-height:1.6;opacity:.95}
+.note{font-size:12px;color:var(--sub);line-height:1.5;padding:0 4px;margin:8px 0 16px}
+
+/* phase timeline */
+.tl{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.tl::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--sub);
+  border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip small{opacity:.75;font-weight:500;margin-left:4px}
+.kv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.kv div{background:var(--card2);border-radius:12px;padding:10px 8px;text-align:center}
+.kv b{display:block;font-size:14.5px;white-space:nowrap;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.kv span{font-size:11px;color:var(--sub)}
+.dist{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 6px;background:var(--card2)}
+.dist i{display:block;height:100%}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--sub);flex-wrap:wrap}
+.legend b{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+ul.pts{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.65}
+ul.pts li{margin-bottom:4px}
+.week{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.day{display:flex;gap:10px;padding:7px 0;font-size:13.5px;line-height:1.45;border-bottom:1px dashed #252b35}
+.day:last-child{border-bottom:none}
+.day b{flex:0 0 22px;color:var(--accent2)}
+.day em{font-style:normal;color:var(--sub);margin-left:auto;flex:0 0 auto;font-variant-numeric:tabular-nums;padding-left:8px}
+
+/* volume chart */
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:12px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:#333b48;transition:background .2s}
+.bar.on i{background:var(--accent)}
+.bar span{font-size:10px;color:var(--sub);margin-top:6px;white-space:nowrap}
+.bar u{text-decoration:none;font-size:10.5px;color:var(--text);margin-bottom:4px;font-variant-numeric:tabular-nums}
+
+/* riders */
+.rider-h{display:flex;align-items:center;gap:12px}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;flex:0 0 auto}
+.rider-h h3{margin:0;font-size:16.5px}
+.rider-h .sub{font-size:12.5px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:3px 7px;margin:8px 6px 0 0}
+.tag.y{background:rgba(61,220,151,.14);color:var(--ok)}
+.tag.p{background:rgba(255,200,87,.14);color:var(--mid)}
+.tag.n{background:rgba(255,90,95,.14);color:var(--high)}
+.tag.g{background:var(--card2);color:var(--sub)}
+details{margin-top:10px}
+summary{list-style:none;color:var(--accent2);font-size:13.5px;font-weight:600;padding:6px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" ▾"}
+details[open] summary::after{content:" ▴"}
+.sess{background:var(--card2);border-radius:12px;padding:11px 12px;margin-top:8px;font-size:13.5px;line-height:1.55}
+.sess b{display:block;margin-bottom:2px}
+.src{font-size:11px;color:var(--sub)}
+.src.v{color:var(--ok)} .src.a{color:var(--mid)}
+a{color:var(--accent2);text-decoration:none}
+.btn{display:inline-block;margin-top:12px;background:var(--card2);border:1px solid var(--line);
+  border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;color:var(--text)}
+
+.tp{margin-top:14px}
+.tp-n{display:flex;align-items:baseline;gap:8px;font-size:14px;margin-bottom:5px}
+.tp-n span{color:var(--sub);font-size:12px}
+.tp-n em{margin-left:auto;font-style:normal;font-weight:700;color:var(--ok);font-variant-numeric:tabular-nums}
+.tp-b{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.tp-b i{display:block;height:12px;border-radius:6px;background:#4a5362}
+.tp-b.l i{background:var(--accent)}
+.tp-b u{text-decoration:none;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+
+/* my power */
+.ftp{display:flex;align-items:center;gap:10px;margin-top:10px}
+.ftp input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--text);
+  font-size:22px;font-weight:700;padding:12px 14px;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none}
+.ftp input:focus{outline:2px solid var(--accent)}
+.ftp span{color:var(--sub);font-size:14px;flex:0 0 auto}
+.zone{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.zone:last-child{border-bottom:none}
+.zone i{width:6px;height:30px;border-radius:3px;flex:0 0 auto}
+.zone div{flex:1}
+.zone small{display:block;color:var(--sub);font-size:11.5px}
+.zone b{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* tab bar */
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(18,21,27,.94);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);
+  padding:6px 6px calc(var(--sab) + 6px);z-index:10}
+nav button{flex:1;background:none;border:none;color:var(--sub);font-size:11px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-family:inherit}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">주기화</h1>
+  <p id="subtitle">월드투어 선수는 시합까지 이렇게 준비합니다</p>
+</header>
+
+<main id="main">
+  <section id="t-plan" class="on"></section>
+  <section id="t-riders"></section>
+  <section id="t-me"></section>
+  <section id="t-src"></section>
+</main>
+
+<nav>
+  <button data-t="plan" class="on"><svg viewBox="0 0 24 24"><path d="M3 18l5-7 4 4 5-9 4 6"/><path d="M3 21h18"/></svg>주기화</button>
+  <button data-t="riders"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9l4 8M9 6h3"/></svg>선수</button>
+  <button data-t="me"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>내 파워</button>
+  <button data-t="src"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>출처</button>
+</nav>
+
+<script src="data.js"></script>
+<script>
+const D = window.DATA;
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const titles = {
+  plan:['주기화','월드투어 선수는 시합까지 이렇게 준비합니다'],
+  riders:['선수','스트라바에 훈련을 공개하는 월드투어 선수들'],
+  me:['내 파워','내 FTP로 프로의 세션을 환산해 보기'],
+  src:['출처','이 앱의 내용이 어디서 왔는지']
+};
+
+/* ---------- 주기화 ---------- */
+let cur = 1;
+function renderPlan(){
+  const maxH = Math.max(...D.phases.map(p => p.hours[1]));
+  const p = D.phases[cur];
+  $('#t-plan').innerHTML = `
+    <div class="card hero"><h3>${esc(D.intro.title)}</h3><p>${esc(D.intro.body)}</p></div>
+    <h2>시즌의 흐름</h2>
+    <div class="card">
+      <div class="sub">단계별 주간 훈련 시간 (시간/주, 상한 기준)</div>
+      <div class="bars">${D.phases.map((x,i)=>`
+        <div class="bar ${i===cur?'on':''}" data-i="${i}">
+          <u>${x.hours[1]}h</u><i style="height:${Math.max(6, x.hours[1]/maxH*78)}%"></i><span>${esc(x.short)}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="tl">${D.phases.map((x,i)=>`<button class="chip ${i===cur?'on':''}" data-i="${i}">${i+1}. ${esc(x.name)}<small>${esc(x.weeks)}</small></button>`).join('')}</div>
+    <div class="card">
+      <h3>${cur+1}. ${esc(p.name)}</h3>
+      <div class="sub">${esc(p.when)} · ${esc(p.goal)}</div>
+      <div class="kv">
+        <div><b>${p.hours[0]}–${p.hours[1]}h</b><span>주간 시간</span></div>
+        <div><b>${esc(p.km)}</b><span>주간 거리 (km)</span></div>
+        <div><b>${esc(p.tss)}</b><span>주간 부하 (TSS)</span></div>
+      </div>
+      <div class="sub">강도 분포 (시간 기준, 대략)</div>
+      <div class="dist">
+        <i style="width:${p.dist[0]}%;background:var(--low)"></i>
+        <i style="width:${p.dist[1]}%;background:var(--mid)"></i>
+        <i style="width:${p.dist[2]}%;background:var(--high)"></i>
+      </div>
+      <div class="legend">
+        <span><b style="background:var(--low)"></b>저강도 Z1–2 ${p.dist[0]}%</span>
+        <span><b style="background:var(--mid)"></b>중강도 Z3–4 ${p.dist[1]}%</span>
+        <span><b style="background:var(--high)"></b>고강도 Z5+ ${p.dist[2]}%</span>
+      </div>
+      <ul class="pts">${p.points.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+      <div class="week">
+        <h3>예시 한 주</h3>
+        ${p.week.map(d=>`<div class="day"><b>${esc(d[0])}</b><span>${esc(d[1])}</span><em>${esc(d[2])}</em></div>`).join('')}
+      </div>
+    </div>
+    <p class="note">${esc(D.intro.note)}</p>
+    <h2>핵심 원칙</h2>
+    ${D.principles.map(x=>`<div class="card"><h3>${esc(x[0])}</h3><div class="sub">${esc(x[1])}</div></div>`).join('')}
+  `;
+  const on = $('.chip.on'); if(on) on.scrollIntoView({inline:'center',block:'nearest'});
+}
+$('#t-plan').addEventListener('click', e => {
+  const el = e.target.closest('[data-i]'); if(!el) return;
+  cur = +el.dataset.i; const y = $('#main').scrollTop; renderPlan(); $('#main').scrollTop = y;
+});
+
+/* ---------- 선수 ---------- */
+const vis = {yes:['y','파워 공개'], partial:['p','일부 공개'], hidden:['n','파워 비공개']};
+const srcLabel = {v:['v','스트라바에서 확인'], a:['a','기사 인용'], u:['','미확인']};
+function renderRiders(){
+  $('#t-riders').innerHTML = `
+    <div class="card" style="margin-top:10px">
+      <h3>실제 기록으로 본 테이퍼</h3>
+      <div class="sub">정점 주간과 대회 직전 주간의 훈련 시간 (스트라바 주간 합계)</div>
+      ${D.taper.map(t=>`<div class="tp"><div class="tp-n"><b>${esc(t.name)}</b><span>${esc(t.race)}</span><em>−${Math.round((1-t.last/t.peak)*100)}%</em></div>
+        <div class="tp-b"><i style="width:${t.peak/32*100}%"></i><u>${t.peak}h</u></div>
+        <div class="tp-b l"><i style="width:${t.last/32*100}%"></i><u>${t.last}h</u></div></div>`).join('')}
+      <div class="legend" style="margin-top:10px"><span><b style="background:#4a5362"></b>정점 주간</span><span><b style="background:var(--accent)"></b>대회 직전 주간</span></div>
+    </div>
+    <p class="note">${esc(D.ridersNote)}</p>
+    ${D.riders.map(r=>`
+    <div class="card">
+      <div class="rider-h">
+        <div class="av">${esc(r.initials)}</div>
+        <div><h3>${esc(r.name)}</h3><div class="sub">${esc(r.team)} · ${esc(r.type)}</div></div>
+      </div>
+      <span class="tag ${vis[r.power][0]}">${vis[r.power][1]}</span>${r.target?`<span class="tag g">목표: ${esc(r.target)}</span>`:''}
+      <p class="sub" style="margin:10px 0 0;color:var(--text);font-size:14px">${esc(r.summary)}</p>
+      <details>
+        <summary>훈련 세션과 테이퍼 보기</summary>
+        ${r.sessions.map(s=>`<div class="sess"><b>${esc(s.title)}</b>${esc(s.body)}
+          <div class="src ${srcLabel[s.src][0]}">● ${srcLabel[s.src][1]}${s.url?` · <a href="${esc(s.url)}" target="_blank" rel="noopener">원문</a>`:''}</div></div>`).join('')}
+        ${r.taper?`<div class="sess"><b>마지막 1–2주</b>${esc(r.taper)}</div>`:''}
+      </details>
+      ${r.strava?`<a class="btn" href="${esc(r.strava)}" target="_blank" rel="noopener">스트라바 프로필 열기 ↗</a>`:''}
+    </div>`).join('')}
+  `;
+}
+
+/* ---------- 내 파워 ---------- */
+const zones = [
+  ['Z1 회복','#6b7280',0,55,'아주 편한 페달링'],
+  ['Z2 지구력','#3fa7ff',56,75,'프로 훈련 시간의 대부분'],
+  ['Z3 템포','#3ddc97',76,90,'긴 고개 페이스'],
+  ['Z4 역치','#ffc857',91,105,'40–60분 버틸 수 있는 강도'],
+  ['Z5 VO2max','#ff8a3d',106,120,'3–8분 인터벌'],
+  ['Z6 무산소','#ff5a5f',121,150,'30초–2분 어택'],
+];
+function renderMe(){
+  const ftp = +(localStorage.getItem('ftp') || 250);
+  $('#t-me').innerHTML = `
+    <div class="card" style="margin-top:10px">
+      <h3>내 FTP</h3>
+      <div class="sub">프로의 세션은 절대 와트가 아니라 FTP 대비 비율로 따라 해야 합니다.</div>
+      <div class="ftp"><input id="ftp" type="number" inputmode="numeric" pattern="[0-9]*" min="80" max="500" value="${ftp}"><span>W</span></div>
+    </div>
+    <h2>파워 존</h2><div class="card" id="zones"></div>
+    <h2>프로의 핵심 세션, 내 와트로</h2><div id="mysess"></div>
+    <p class="note">존 구분은 Coggan 7존 모델 기준입니다. 프로의 주 25–30시간 볼륨을 그대로 따라 하기보다, 강도 분포와 세션 구조를 내 시간에 맞게 줄여 쓰는 것이 안전합니다.</p>`;
+  $('#ftp').addEventListener('input', e => { localStorage.setItem('ftp', e.target.value); fillMe(); });
+  fillMe();
+}
+function fillMe(){
+  const f = Math.min(600, Math.max(0, +$('#ftp').value || 0));
+  const w = p => Math.round(f*p/100);
+  $('#zones').innerHTML = zones.map(z=>`<div class="zone"><i style="background:${z[1]}"></i>
+    <div>${z[0]}<small>${z[4]} · FTP의 ${z[2]?z[2]:'<'+(z[3]+1)}${z[2]?'–'+z[3]:''}%</small></div>
+    <b>${z[2]?w(z[2])+'–'+w(z[3]):'< '+w(z[3]+1)} W</b></div>`).join('');
+  $('#mysess').innerHTML = D.mySessions.map(s=>`<div class="card"><h3>${esc(s.name)}</h3>
+    <div class="sub">${esc(s.phase)} · ${esc(s.desc)}</div>
+    <div class="kv" style="grid-template-columns:1fr 1fr;margin-bottom:0">
+      <div><b>${w(s.pct[0])}–${w(s.pct[1])} W</b><span>목표 파워 (${s.pct[0]}–${s.pct[1]}%)</span></div>
+      <div><b>${esc(s.struct)}</b><span>구성</span></div>
+    </div></div>`).join('');
+}
+
+/* ---------- 출처 ---------- */
+function renderSrc(){
+  $('#t-src').innerHTML = `
+    <div class="card" style="margin-top:10px"><h3>이 앱에 대해</h3><div class="sub">${esc(D.about)}</div></div>
+    <h2>참고 자료</h2>
+    ${D.sources.map(s=>`<div class="card"><h3>${esc(s.title)}</h3><div class="sub">${esc(s.note)}</div>
+      ${s.url?`<a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">열기 ↗</a>`:''}</div>`).join('')}
+    <p class="note">조사 시점: ${esc(D.asOf)} · 비공식 앱이며 Strava, UCI, 각 팀·선수와 관련이 없습니다.</p>`;
+}
+
+/* ---------- 탭 ---------- */
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x===b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id==='t-'+b.dataset.t));
+  $('#title').textContent = titles[b.dataset.t][0];
+  $('#subtitle').textContent = titles[b.dataset.t][1];
+  $('#main').scrollTop = 0;
+}));
+renderPlan(); renderRiders(); renderMe(); renderSrc();
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
