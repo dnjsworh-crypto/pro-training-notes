@@ -1,5 +1,5 @@
 // 오프라인 지원: 네트워크 우선, 실패하면 저장해 둔 사본 사용
-const CACHE = 'pro-training-v1';
+const CACHE = 'pro-training-v2';
 const FILES = ['./', './index.html', './data.js', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
